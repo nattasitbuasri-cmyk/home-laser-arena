@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07111d">
+<meta name="description" content="เกมเลเซอร์แท็กผ่านกล้อง เล่นกับเพื่อนหลายเครื่อง">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>HOME LASER ARENA</title>
+<style>
+:root{--cyan:#4de8ff;--pink:#ff4d83;--bg:#07111d;--panel:rgba(5,16,29,.82)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050b12;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
+#camera{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#101a25}
+#shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 28%,transparent 65%,rgba(0,0,0,.65));pointer-events:none}
+#top{position:fixed;top:env(safe-area-inset-top,10px);left:0;right:0;padding:14px;display:flex;justify-content:space-between;align-items:center;z-index:4}
+.logo{font-weight:900;letter-spacing:1.4px;font-size:14px;text-shadow:0 0 12px var(--cyan)}.pill{background:var(--panel);border:1px solid #ffffff35;border-radius:30px;padding:8px 12px;font-size:12px}
+#hud{position:fixed;z-index:3;top:76px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.stat{background:var(--panel);border:1px solid #ffffff30;border-radius:14px;padding:9px 12px;min-width:86px;backdrop-filter:blur(8px)}.stat small{display:block;color:#b7c8d8;font-size:10px}.stat b{font-size:20px}
+#players{position:fixed;z-index:3;top:145px;left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:none}
+.player{pointer-events:auto;background:rgba(3,15,28,.78);border:1px solid #ffffff45;border-radius:14px;padding:7px 10px;font-size:12px;min-width:88px;text-align:center;backdrop-filter:blur(8px)}
+.player.me{border-color:var(--cyan);box-shadow:0 0 14px #4de8ff55}.player .hp{color:#7dffad}
+#aim{position:fixed;z-index:2;left:50%;top:53%;width:76px;height:76px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 8px var(--cyan))}
+#aim:before,#aim:after{content:"";position:absolute;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+#aim:before{width:2px;height:76px;left:37px;top:0}#aim:after{height:2px;width:76px;left:0;top:37px}
+.corner{position:absolute;width:18px;height:18px;border:2px solid var(--cyan)}.c1{top:0;left:0;border-right:0;border-bottom:0}.c2{top:0;right:0;border-left:0;border-bottom:0}.c3{bottom:0;left:0;border-right:0;border-top:0}.c4{bottom:0;right:0;border-left:0;border-top:0}
+#bottom{position:fixed;z-index:4;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);padding:12px 18px;display:flex;justify-content:center;align-items:end;gap:14px}
+button{border:0;color:white;font-weight:800;font-size:14px;border-radius:16px;padding:13px 17px;background:#14283a;box-shadow:0 5px 20px #0008}
+button:active{transform:scale(.96)}button:disabled{opacity:.4}
+#fire{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fffff,#13b9d5 45%,#07506a);border:4px solid #bafaff;box-shadow:0 0 25px #19dfff99;font-size:17px;color:#00131b}
+#fire:active{box-shadow:0 0 45px #19dfff}
+#status{position:fixed;z-index:5;bottom:145px;left:50%;transform:translateX(-50%);background:#061522d9;border:1px solid #ffffff35;border-radius:30px;padding:8px 14px;font-size:12px;white-space:nowrap}
+#panel{position:fixed;z-index:10;inset:0;background:radial-gradient(ellipse at top,#15354c,#050a11 70%);display:flex;align-items:center;justify-content:center;padding:22px}
+.box{width:min(430px,100%);background:#0b1a29;border:1px solid #4de8ff55;border-radius:24px;padding:22px;box-shadow:0 0 45px #00cfff22}
+h1{font-size:24px;line-height:1.1;margin:0 0 6px;letter-spacing:1px} .sub{color:#a9bdcd;font-size:13px;margin:0 0 18px}
+label{display:block;color:#bdd0df;font-size:12px;margin:12px 0 6px}
+input,select{width:100%;background:#06111c;color:#fff;border:1px solid #ffffff35;border-radius:12px;padding:13px;font-size:16px;outline:none}
+.row{display:flex;gap:9px}.row>*{flex:1}.primary{background:linear-gradient(100deg,#00bcd4,#167ce5);color:#00111a;width:100%;margin-top:14px}
+.secondary{width:100%;margin-top:9px;border:1px solid #ffffff30}
+#help{font-size:11px;line-height:1.55;color:#91a8ba;margin-top:14px}
+#toast{position:fixed;z-index:20;top:45%;left:50%;transform:translate(-50%,-50%);padding:14px 18px;border-radius:15px;background:#042c3b;border:1px solid var(--cyan);display:none;text-align:center;box-shadow:0 0 35px #00dfff77}
+.flash{position:fixed;z-index:8;inset:0;background:#55efff66;pointer-events:none;animation:flash .18s ease-out forwards}@keyframes flash{to{opacity:0}}
+@media(min-width:700px){#fire{width:120px;height:120px}}
+</style>
+</head>
+<body>
+<video id="camera" autoplay playsinline muted></video><div id="shade"></div>
+<div id="top"><div class="logo">✦ HOME LASER ARENA</div><div class="pill" id="roomTag">ยังไม่เข้าห้อง</div></div>
+<div id="hud"><div class="stat"><small>คะแนนของฉัน</small><b id="score">0</b></div><div class="stat"><small>เวลาเหลือ</small><b id="timer">60</b></div><div class="stat"><small>กระสุน</small><b id="ammo">10</b></div></div>
+<div id="players"></div>
+<div id="aim"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i></div>
+<div id="status">เข้าห้องเพื่อเริ่มเล่น</div>
+<div id="bottom"><button id="reload">↻ รีโหลด</button><button id="fire">ยิง!</button><button id="leave">ออก</button></div>
+<div id="toast"></div>
+<div id="panel"><div class="box">
+<h1>HOME LASER<br>ARENA</h1><p class="sub">เกมเลเซอร์แท็กผ่านกล้อง เล่นกับเพื่อนหลายเครื่อง</p>
+<label>ชื่อผู้เล่น</label><input id="name" maxlength="14" placeholder="เช่น บาส">
+<div class="row"><div><label>รหัสห้อง</label><input id="room" maxlength="8" placeholder="เช่น KID123"></div><div><label>ทีม</label><select id="team"><option value="blue">ทีมฟ้า</option><option value="red">ทีมแดง</option></select></div></div>
+<button class="primary" id="join">เข้าห้อง / สร้างห้อง</button>
+<button class="secondary" id="cameraBtn">เปิดกล้องก่อน</button>
+<div id="help">วิธีเล่น: ทุกคนเข้าห้องเดียวกันด้วยรหัสเดียวกัน จากนั้นแตะชื่อผู้เล่นฝ่ายตรงข้ามเพื่อเล็ง แล้วกดยิง เกมนี้เป็นต้นแบบที่ใช้กล้องเป็นฉากหลังและแสดงเป้าหมายบนหน้าจอ ไม่ได้ตรวจจับตำแหน่งคนจริงในห้อง</div>
+</div></div>
+<div id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, update, onValue, remove, push, onChildAdded, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// ใส่ Firebase Web App config ของคุณตรงนี้เพื่อเปิดเล่นหลายเครื่อง
+const firebaseConfig = {
+  apiKey: "AIzaSyC_qTa3QBlFGTCVH6inav_T0de0rLo_wNY",
+  authDomain: "home-laser-arena.firebaseapp.com",
+  databaseURL: "https://home-laser-arena-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "home-laser-arena",
+  storageBucket: "home-laser-arena.firebasestorage.app",
+  messagingSenderId: "874580173317",
+  appId: "1:874580173317:web:4755e856676a136978f26c",
+  measurementId: "G-P1R4W255B1"
+};
+const $=id=>document.getElementById(id);
+let app=null, db=null, myId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()), room="", playerName="", team="blue", score=0, ammo=10, seconds=60, timerId=null, players={}, joined=false, cameraOn=false, unsubPlayers=null, unsubShots=null;
+const ready=()=>firebaseConfig.apiKey!=="ใส่_API_KEY";
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1900)}
+async function camera(){
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});$("camera").srcObject=s;cameraOn=true;$("cameraBtn").textContent="✓ เปิดกล้องแล้ว";return true}
+ catch(e){toast("เปิดกล้องไม่ได้: อนุญาตกล้องและเปิดผ่าน HTTPS");return false}
+}
+$("cameraBtn").onclick=camera;
+async function join(){
+ if(!ready()){toast("ต้องตั้งค่า Firebase ก่อนเล่นหลายเครื่อง");return}
+ if(!cameraOn && !(await camera()))return;
+ try{
+  if(!app){app=initializeApp(firebaseConfig);db=getDatabase(app)}
+  room=$("room").value.trim().toUpperCase()||("KID"+Math.random().toString(36).slice(2,6).toUpperCase());playerName=$("name").value.trim()||"ผู้เล่น";team=$("team").value;
+  const playerRef=ref(db,`rooms/${room}/players/${myId}`);
+  await set(playerRef,{name:playerName,team,score:0,hp:3,online:true,joinedAt:serverTimestamp()});
+  joined=true;$("panel").style.display="none";$("roomTag").textContent="ROOM "+room;$("status").textContent="แตะชื่อฝ่ายตรงข้ามเพื่อเลือกเป้าหมาย";
+  unsubPlayers=onValue(ref(db,`rooms/${room}/players`),snap=>{players=snap.val()||{};renderPlayers()});
+  unsubShots=onChildAdded(ref(db,`rooms/${room}/shots`),snap=>{const shot=snap.val();if(shot&&shot.target===myId&&shot.from!==myId){const hp=Math.max(0,(players[myId]?.hp??3)-1);update(playerRef,{hp});toast("โดนยิง! ❤️ "+(hp));if(hp===0)toast("พลังหมด รอเริ่มรอบใหม่") }});
+  window.addEventListener("beforeunload",()=>remove(playerRef));
+  startRound();
+ }catch(e){toast("เชื่อมต่อไม่สำเร็จ ตรวจ Firebase: "+e.message)}
+}
+function renderPlayers(){
+ const wrap=$("players");wrap.innerHTML="";
+ Object.entries(players).forEach(([id,p])=>{
+  if(!p.online)return;
+  const el=document.createElement("button");el.className="player"+(id===myId?" me":"");
+  el.innerHTML=`<b>${escapeHtml(p.name||"ผู้เล่น")}</b><br><span>${p.team==="blue"?"🔵 ทีมฟ้า":"🔴 ทีมแดง"} · <span class="hp">❤ ${p.hp??3}</span></span><br>⭐ ${p.score??0}`;
+  el.disabled=id===myId||p.team===team||!joined;
+  el.onclick=()=>{selected=id;document.querySelectorAll(".player").forEach(x=>x.style.outline="");el.style.outline="2px solid #fff";$("status").textContent="เล็งไปที่ "+(p.name||"คู่แข่ง")};
+  wrap.appendChild(el);
+ });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+let selected=null;
+async function shoot(){
+ if(!joined)return toast("เข้าห้องก่อน");if(ammo<=0)return toast("กระสุนหมด กดรีโหลด");if(!selected)return toast("เลือกผู้เล่นฝ่ายตรงข้ามก่อน");
+ if(!players[selected]||players[selected].team===team)return toast("เป้าหมายไม่ถูกต้อง");
+ ammo--;$("ammo").textContent=ammo;
+ const shots=ref(db,`rooms/${room}/shots`);await set(push(shots),{from:myId,target:selected,team,at:serverTimestamp()});
+ const me=players[myId];score++;await update(ref(db,`rooms/${room}/players/${myId}`),{score});
+ $("score").textContent=score;const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),200);
+}
+$("fire").onclick=shoot;
+$("reload").onclick=()=>{ammo=10;$("ammo").textContent=ammo;toast("เติมกระสุนแล้ว")};
+$("leave").onclick=async()=>{if(joined)await remove(ref(db,`rooms/${room}/players/${myId}`));joined=false;location.reload()};
+function startRound(){seconds=60;$("timer").textContent=seconds;clearInterval(timerId);timerId=setInterval(()=>{seconds--;$("timer").textContent=seconds;if(seconds<=0){clearInterval(timerId);toast("หมดเวลา! คะแนนของคุณ "+score)}},1000)}
+$("join").onclick=join;
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
