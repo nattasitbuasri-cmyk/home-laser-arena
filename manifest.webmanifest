@@ -1,7 +1,7 @@
 {
   "name": "HOME LASER ARENA",
   "short_name": "LASER ARENA",
-  "start_url": "./",
+  "start_url": "./?v=05",
   "display": "standalone",
   "background_color": "#07111d",
   "theme_color": "#07111d",
