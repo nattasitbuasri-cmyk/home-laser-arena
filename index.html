@@ -39,6 +39,21 @@ input,select{width:100%;background:#06111c;color:#fff;border:1px solid #ffffff35
 #help{font-size:11px;line-height:1.55;color:#91a8ba;margin-top:14px}
 #toast{position:fixed;z-index:20;top:45%;left:50%;transform:translate(-50%,-50%);padding:14px 18px;border-radius:15px;background:#042c3b;border:1px solid var(--cyan);display:none;text-align:center;box-shadow:0 0 35px #00dfff77}
 .flash{position:fixed;z-index:8;inset:0;background:#55efff66;pointer-events:none;animation:flash .18s ease-out forwards}@keyframes flash{to{opacity:0}}
+
+/* V0.4 first-person weapon models */
+#weaponBar{position:fixed;z-index:6;left:10px;right:10px;bottom:194px;display:flex;justify-content:center;gap:7px;pointer-events:auto}
+.weaponPick{padding:8px 10px;border:1px solid #ffffff40;border-radius:12px;background:#071827dd;color:#d9f8ff;font-size:11px;box-shadow:0 3px 12px #0008;backdrop-filter:blur(8px)}
+.weaponPick.active{border-color:#55edff;background:#06445b;box-shadow:0 0 14px #00dfff66;color:#fff}
+#weaponModel{position:fixed;z-index:3;right:-12px;bottom:91px;width:min(58vw,300px);height:185px;pointer-events:none;filter:drop-shadow(0 10px 13px #000b);transform-origin:78% 88%}
+#weaponModel svg{width:100%;height:100%;overflow:visible}
+#weaponModel.recoil{animation:gunKick .16s ease-out}
+@keyframes gunKick{0%{transform:translate(0,0) rotate(0)}35%{transform:translate(-8px,12px) rotate(-5deg)}100%{transform:translate(0,0) rotate(0)}}
+#muzzle{position:fixed;z-index:4;right:24%;bottom:218px;width:44px;height:44px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0 8%,#a9ffff 18%,#00dfff88 42%,transparent 72%);filter:drop-shadow(0 0 18px #00eaff)}
+#muzzle.blast{animation:muzzle .13s ease-out}
+@keyframes muzzle{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.7)}}
+#weaponLabel{position:fixed;z-index:5;right:14px;bottom:275px;background:#041522c9;border:1px solid #55eaff66;border-radius:20px;padding:5px 10px;font-size:10px;color:#c9faff;pointer-events:none}
+@media(max-height:650px){#weaponBar{bottom:160px}#weaponModel{height:145px;bottom:78px}#weaponLabel{bottom:218px}#muzzle{bottom:183px}}
+
 @media(min-width:700px){#fire{width:120px;height:120px}}
 </style>
 </head>
@@ -48,6 +63,9 @@ input,select{width:100%;background:#06111c;color:#fff;border:1px solid #ffffff35
 <div id="hud"><div class="stat"><small>คะแนนของฉัน</small><b id="score">0</b></div><div class="stat"><small>เวลาเหลือ</small><b id="timer">60</b></div><div class="stat"><small>กระสุน</small><b id="ammo">10</b></div></div>
 <div id="players"></div>
 <div id="aim"><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i></div>
+<div id="weaponLabel">PULSE BLASTER</div>
+<div id="weaponModel" aria-hidden="true"></div><div id="muzzle"></div>
+<div id="weaponBar"><button class="weaponPick active" data-weapon="pulse">⚡ PULSE</button><button class="weaponPick" data-weapon="rifle">▰ RIFLE</button><button class="weaponPick" data-weapon="plasma">✦ PLASMA</button></div>
 <div id="status">เข้าห้องเพื่อเริ่มเล่น</div>
 <div id="bottom"><button id="reload">↻ รีโหลด</button><button id="fire">ยิง!</button><button id="leave">ออก</button></div>
 <div id="toast"></div>
@@ -57,7 +75,7 @@ input,select{width:100%;background:#06111c;color:#fff;border:1px solid #ffffff35
 <div class="row"><div><label>รหัสห้อง</label><input id="room" maxlength="8" placeholder="เช่น KID123"></div><div><label>ทีม</label><select id="team"><option value="blue">ทีมฟ้า</option><option value="red">ทีมแดง</option></select></div></div>
 <button class="primary" id="join">เข้าห้อง / สร้างห้อง</button>
 <button class="secondary" id="cameraBtn">เปิดกล้องก่อน</button>
-<div id="help">วิธีเล่น: ทุกคนเข้าห้องเดียวกันด้วยรหัสเดียวกัน จากนั้นแตะชื่อผู้เล่นฝ่ายตรงข้ามเพื่อเล็ง แล้วกดยิง เกมนี้เป็นต้นแบบที่ใช้กล้องเป็นฉากหลังและแสดงเป้าหมายบนหน้าจอ ไม่ได้ตรวจจับตำแหน่งคนจริงในห้อง</div>
+<div id="help">วิธีเล่น: ทุกคนเข้าห้องเดียวกันด้วยรหัสเดียวกัน จากนั้นแตะชื่อผู้เล่นฝ่ายตรงข้ามเพื่อเล็ง แล้วกดยิง เกมนี้เป็นต้นแบบที่ใช้กล้องเป็นฉากหลังและแสดงเป้าหมายบนหน้าจอ ไม่ได้ตรวจจับตำแหน่งคนจริงในห้อง · V0.4 เพิ่มโมเดลปืนและเลือกอาวุธได้ 3 แบบ</div>
 </div></div>
 <div id="toast"></div>
 <script type="module">
@@ -76,7 +94,18 @@ const firebaseConfig = {
   measurementId: "G-P1R4W255B1"
 };
 const $=id=>document.getElementById(id);
-let app=null, db=null, myId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()), room="", playerName="", team="blue", score=0, ammo=10, seconds=60, timerId=null, players={}, joined=false, cameraOn=false, unsubPlayers=null, unsubShots=null;
+let app=null, db=null, myId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()), room="", playerName="", team="blue", score=0, ammo=12, seconds=60, timerId=null, players={}, joined=false, cameraOn=false, unsubPlayers=null, unsubShots=null;
+const weapons={
+ pulse:{name:"PULSE BLASTER",ammo:12,damage:1,cooldown:260,svg:`<svg viewBox="0 0 320 210" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#d9fbff"/><stop offset=".22" stop-color="#527c91"/><stop offset=".55" stop-color="#142c43"/><stop offset="1" stop-color="#07121e"/></linearGradient><linearGradient id="gl1"><stop stop-color="#42f5ff"/><stop offset="1" stop-color="#0879a7"/></linearGradient></defs><path d="M46 71 L222 66 L270 91 L246 123 L192 130 L176 166 L132 160 L139 125 L62 120Z" fill="url(#g1)" stroke="#b9faff" stroke-width="3"/><path d="M212 76 L304 81 L315 99 L262 111 L222 103Z" fill="#10283b" stroke="#6cefff" stroke-width="3"/><path d="M236 84 L305 88 L307 96 L239 94Z" fill="url(#gl1)"/><path d="M145 125 L190 129 L174 195 L128 185Z" fill="#132b3d" stroke="#70d9ed" stroke-width="3"/><path d="M153 134 L174 137 L164 177 L144 174Z" fill="#07131e"/><path d="M67 83 L145 82 L152 109 L68 108Z" fill="#1b4057"/><path d="M86 89 L134 89 L136 101 L87 101Z" fill="#48f4ff" opacity=".9"/><circle cx="206" cy="91" r="8" fill="#baffff"/><path d="M53 73 L68 57 L184 54 L208 68" fill="none" stroke="#b7faff" stroke-width="4"/></svg>`},
+ rifle:{name:"ION RIFLE",ammo:24,damage:1,cooldown:150,svg:`<svg viewBox="0 0 340 210" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#d9eaff"/><stop offset=".3" stop-color="#516b8c"/><stop offset="1" stop-color="#091321"/></linearGradient></defs><path d="M28 77 L202 72 L250 82 L314 88 L322 104 L249 113 L205 126 L158 126 L145 174 L104 174 L111 122 L39 118Z" fill="url(#g2)" stroke="#b8d9ff" stroke-width="3"/><path d="M225 83 L329 86 L336 102 L250 105Z" fill="#101f34" stroke="#62c9ff" stroke-width="3"/><path d="M246 90 L326 92 L327 98 L247 97Z" fill="#7ae9ff"/><path d="M117 124 L164 126 L151 191 L106 190Z" fill="#13283e" stroke="#6caee5" stroke-width="3"/><path d="M48 82 L130 82 L140 111 L48 109Z" fill="#203c59"/><path d="M61 89 L127 89 L128 101 L62 100Z" fill="#7deaff"/><path d="M166 75 L188 54 L226 56 L241 77" fill="#203b57" stroke="#a4d8ff" stroke-width="3"/><path d="M178 61 L216 61 L223 69 L170 69Z" fill="#79e7ff"/></svg>`},
+ plasma:{name:"PLASMA CANNON",ammo:6,damage:2,cooldown:520,svg:`<svg viewBox="0 0 330 220" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g3" x2="0" y2="1"><stop stop-color="#f2d7ff"/><stop offset=".35" stop-color="#76528e"/><stop offset="1" stop-color="#160d2b"/></linearGradient><radialGradient id="orb"><stop stop-color="#fff"/><stop offset=".3" stop-color="#f3baff"/><stop offset="1" stop-color="#a326ff"/></radialGradient></defs><path d="M34 72 L199 61 L246 75 L279 91 L253 127 L193 139 L170 177 L119 171 L133 129 L48 123Z" fill="url(#g3)" stroke="#f0caff" stroke-width="3"/><path d="M213 72 L308 73 L328 96 L305 119 L240 113 L222 101Z" fill="#241338" stroke="#d59cff" stroke-width="4"/><ellipse cx="303" cy="96" rx="17" ry="23" fill="url(#orb)" stroke="#fff" stroke-width="2"/><path d="M145 132 L193 136 L171 204 L122 193Z" fill="#29183e" stroke="#d59cff" stroke-width="3"/><path d="M58 84 L139 77 L150 111 L60 113Z" fill="#42275e"/><path d="M75 89 L130 84 L136 101 L78 104Z" fill="#df9dff"/><circle cx="205" cy="91" r="11" fill="#ffcaff"/><path d="M56 72 L83 50 L185 48 L208 62" fill="none" stroke="#e7c4ff" stroke-width="4"/></svg>`}
+};
+let weapon="pulse",lastShot=0;
+function drawWeapon(){const w=weapons[weapon];$("weaponModel").innerHTML=w.svg;$("weaponLabel").textContent=w.name;$ ("ammo").textContent=ammo;document.querySelectorAll(".weaponPick").forEach(b=>b.classList.toggle("active",b.dataset.weapon===weapon));}
+function selectWeapon(id){if(!weapons[id]||id===weapon)return;weapon=id;ammo=weapons[id].ammo;drawWeapon();toast("เปลี่ยนเป็น "+weapons[id].name)}
+document.querySelectorAll(".weaponPick").forEach(b=>b.addEventListener("click",()=>selectWeapon(b.dataset.weapon)));
+drawWeapon();
+
 const ready=()=>firebaseConfig.apiKey!=="ใส่_API_KEY";
 function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1900)}
 async function camera(){
@@ -94,7 +123,7 @@ async function join(){
   await set(playerRef,{name:playerName,team,score:0,hp:3,online:true,joinedAt:serverTimestamp()});
   joined=true;$("panel").style.display="none";$("roomTag").textContent="ROOM "+room;$("status").textContent="แตะชื่อฝ่ายตรงข้ามเพื่อเลือกเป้าหมาย";
   unsubPlayers=onValue(ref(db,`rooms/${room}/players`),snap=>{players=snap.val()||{};renderPlayers()});
-  unsubShots=onChildAdded(ref(db,`rooms/${room}/shots`),snap=>{const shot=snap.val();if(shot&&shot.target===myId&&shot.from!==myId){const hp=Math.max(0,(players[myId]?.hp??3)-1);update(playerRef,{hp});toast("โดนยิง! ❤️ "+(hp));if(hp===0)toast("พลังหมด รอเริ่มรอบใหม่") }});
+  unsubShots=onChildAdded(ref(db,`rooms/${room}/shots`),snap=>{const shot=snap.val();if(shot&&shot.target===myId&&shot.from!==myId){const hp=Math.max(0,(players[myId]?.hp??3)-(shot.damage||1));update(playerRef,{hp});toast("โดนยิง! ❤️ "+(hp));if(hp===0)toast("พลังหมด รอเริ่มรอบใหม่") }});
   window.addEventListener("beforeunload",()=>remove(playerRef));
   startRound();
  }catch(e){toast("เชื่อมต่อไม่สำเร็จ ตรวจ Firebase: "+e.message)}
@@ -115,13 +144,16 @@ let selected=null;
 async function shoot(){
  if(!joined)return toast("เข้าห้องก่อน");if(ammo<=0)return toast("กระสุนหมด กดรีโหลด");if(!selected)return toast("เลือกผู้เล่นฝ่ายตรงข้ามก่อน");
  if(!players[selected]||players[selected].team===team)return toast("เป้าหมายไม่ถูกต้อง");
+ const now=Date.now();if(now-lastShot<weapons[weapon].cooldown)return;lastShot=now;
  ammo--;$("ammo").textContent=ammo;
- const shots=ref(db,`rooms/${room}/shots`);await set(push(shots),{from:myId,target:selected,team,at:serverTimestamp()});
- const me=players[myId];score++;await update(ref(db,`rooms/${room}/players/${myId}`),{score});
+ $("weaponModel").classList.remove("recoil");void $("weaponModel").offsetWidth;$("weaponModel").classList.add("recoil");
+ $("muzzle").classList.remove("blast");void $("muzzle").offsetWidth;$("muzzle").classList.add("blast");
+ const shots=ref(db,`rooms/${room}/shots`);await set(push(shots),{from:myId,target:selected,team,weapon,damage:weapons[weapon].damage,at:serverTimestamp()});
+ score++;await update(ref(db,`rooms/${room}/players/${myId}`),{score});
  $("score").textContent=score;const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),200);
 }
 $("fire").onclick=shoot;
-$("reload").onclick=()=>{ammo=10;$("ammo").textContent=ammo;toast("เติมกระสุนแล้ว")};
+$("reload").onclick=()=>{ammo=weapons[weapon].ammo;$("ammo").textContent=ammo;toast("เติมกระสุน "+weapons[weapon].name+" แล้ว")};
 $("leave").onclick=async()=>{if(joined)await remove(ref(db,`rooms/${room}/players/${myId}`));joined=false;location.reload()};
 function startRound(){seconds=60;$("timer").textContent=seconds;clearInterval(timerId);timerId=setInterval(()=>{seconds--;$("timer").textContent=seconds;if(seconds<=0){clearInterval(timerId);toast("หมดเวลา! คะแนนของคุณ "+score)}},1000)}
 $("join").onclick=join;

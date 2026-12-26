@@ -1,43 +1,6 @@
-HOME LASER ARENA — รุ่นต้นแบบ v0.2
+HOME LASER ARENA V0.4 - WEAPON UPDATE
 
-โหมดที่มีในรุ่นนี้
-1) Training / PvE: เปิดกล้องหลัง แล้วยิงหุ่นยนต์เสมือนที่แสดงบนหน้าจอได้ทันที ไม่ต้องตั้ง Firebase
-2) Online Mixed: ห้องออนไลน์ แสดงผู้เล่นจริงและหุ่นยนต์เป้าหมายในหน้าจอเดียวกัน
-3) เลือกทีมฟ้า/แดง, คะแนน, เวลา, กระสุน และรีโหลด
-
-ข้อจำกัดสำคัญ
-- หุ่นยนต์ใน v0.2 เป็นเป้าหมายกราฟิก 2D ที่วางซ้อนบนภาพกล้อง ไม่ได้วิเคราะห์พื้นผิวหรือยึดวัตถุ 3D กับตำแหน่งจริงในห้อง
-- ผู้เล่น PvP ในต้นแบบนี้เลือกจากรายชื่อผู้เล่น ไม่ได้เห็นตำแหน่งร่างกายเพื่อนผ่านกล้อง
-- โหมดออนไลน์ยังต้องใส่ Firebase config และตั้ง Realtime Database Rules ก่อน
-- ระบบยิง PvP เป็นการส่ง event ไปยังเครื่องเป้าหมาย แต่ยังไม่มีระบบตรวจสอบความยุติธรรม/ป้องกันโกงฝั่งเซิร์ฟเวอร์
-- ใช้กล้องในเครื่องเท่านั้น ไม่อัปโหลดภาพกล้องขึ้น Firebase
-- ต้องเปิดผ่าน HTTPS และต้องมีอินเทอร์เน็ตเพื่อโหลด Firebase SDK/เล่นออนไลน์
-
-ตั้งค่า Firebase
-1. สร้างโปรเจกต์ที่ https://console.firebase.google.com/
-2. เพิ่ม Web App แล้วคัดลอก firebaseConfig
-3. เปิด Build > Realtime Database แล้วสร้างฐานข้อมูล (เลือก Singapore)
-4. สำหรับทดสอบส่วนตัวชั่วคราว ใช้ Rules:
-{
-  "rules": {
-    "rooms": {
-      "$room": {
-        ".read": true,
-        ".write": true
-      }
-    }
-  }
-}
-5. แก้ const firebaseConfig ใน index.html ให้เป็นค่าจริง
-6. อัปโหลดทุกไฟล์ขึ้น GitHub Pages หรือ Netlify แล้วเปิด URL แบบ HTTPS บนทุกเครื่อง
-
-คำเตือน: Rules ข้างต้นเปิดให้ผู้รู้รหัสห้องอ่าน/เขียนข้อมูลได้ อย่าใช้กับเกมสาธารณะหรือข้อมูลสำคัญ ก่อนเผยแพร่จริงต้องเพิ่ม Authentication และจำกัดสิทธิ์ผู้เล่นในแต่ละห้อง
-
-การทดสอบ
-- เริ่มคนเดียว: กด “ทดลองยิงหุ่นยนต์” แล้วอนุญาตกล้อง
-- เล่นหลายเครื่อง: ตั้ง Firebase ก่อน จากนั้นทุกเครื่องใส่รหัสห้องเดียวกัน เลือกคนละทีม แล้วเข้าห้อง
-
-
-อัปเดต V0.3: ใส่ Firebase Web Config ของโปรเจกต์ home-laser-arena แล้ว และเปลี่ยน cache เป็น v3 เพื่อให้มือถือโหลดไฟล์ใหม่
-
-ข้อควรระวัง: Realtime Database Rules แบบ read/write true เปิดให้บุคคลทั่วไปอ่านและเขียนได้ ใช้ทดสอบชั่วคราวเท่านั้น ห้ามเผยแพร่เกมในสภาพนี้จนกว่าจะเพิ่ม Firebase Authentication และ Rules ที่จำกัดสิทธิ์
+Upload all files to the root of your existing GitHub repository. Keep the icons folder.
+Replace index.html and sw.js when prompted.
+The three weapon models are lightweight SVG-style first-person visuals for compatibility with older phones; they are not full 3D GLB models yet.
+Firebase configuration is included from the existing project. Keep database rules locked down before public release.
