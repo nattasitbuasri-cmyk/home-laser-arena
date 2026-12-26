@@ -1,11 +1,11 @@
 {
-  "name": "HOME LASER ARENA - ROOM SEARCH",
+  "name": "HOME LASER ARENA - LANDSCAPE ROOM SEARCH",
   "short_name": "LASER ARENA",
-  "start_url": "./?v=06",
+  "start_url": "./?v=07",
   "display": "standalone",
   "background_color": "#07111d",
   "theme_color": "#07111d",
-  "orientation": "portrait",
+  "orientation": "landscape",
   "icons": [
     {
       "src": "./icons/icon-192.png",
