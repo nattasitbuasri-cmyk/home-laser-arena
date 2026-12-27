@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07111d">
 <meta name="description" content="HOME LASER ARENA - 3D first-person laser tag with camera mode">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>HOME LASER ARENA V0.8</title>
+<title>HOME LASER ARENA V0.9</title>
 <style>
 :root{--cyan:#4de8ff;--blue:#148fff;--pink:#ff4d83;--panel:rgba(5,16,29,.78);--line:#ffffff35}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050b12;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation;overscroll-behavior:none}
@@ -282,8 +282,45 @@ $("start").onclick=startGame;
 async function joinOnline(){try{const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");const {getDatabase,ref,set,update,onValue,remove,push,onChildAdded,serverTimestamp}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");databaseApi={ref,set,update,onValue,remove,push,onChildAdded,serverTimestamp};let app;try{app=initializeApp(firebaseConfig,"arena-"+myId);}catch(e){app=initializeApp(firebaseConfig);}db=getDatabase(app);room=$("room").value.trim().toUpperCase()||("KID"+Math.random().toString(36).slice(2,6).toUpperCase());team=$("team").value;const playerRef=onlinePlayerRef=ref(db,`rooms/${room}/players/${myId}`);await set(playerRef,{name:playerName,team,score:0,hp:100,online:true,joinedAt:serverTimestamp()});joined=true;$("roomTag").textContent="ROOM "+room;$("status").textContent="ค้นหาคนที่ซ่อนตัวจริงในห้อง เมื่อเห็นแล้วค่อยแตะชื่อเพื่อแท็ก";hideTargets();onValue(ref(db,`rooms/${room}/players`),snap=>{players=snap.val()||{};renderPlayers();});onChildAdded(ref(db,`rooms/${room}/shots`),async snap=>{const shot=snap.val();if(shot&&shot.target===myId&&shot.from!==myId){health=Math.max(0,health-(Number(shot.damage)||1)*10);$("health").textContent=health;try{await update(playerRef,{hp:health});}catch(e){}toast("โดนยิง! พลังชีวิต "+health);if(health===0)toast("พลังชีวิตหมดแล้ว");}});window.addEventListener("pagehide",()=>remove(playerRef),{once:true});startTimer();}catch(e){console.error(e);toast("เชื่อม Firebase ไม่สำเร็จ: "+(e.message||e));$("status").textContent="เชื่อมต่อห้องไม่สำเร็จ";}}
 function renderPlayers(){const wrap=$("players");wrap.innerHTML="";Object.entries(players).forEach(([id,p])=>{if(!p?.online)return;const el=document.createElement("button");el.className="player"+(id===myId?" me":"");el.innerHTML=`<b>${escapeHtml(p.name||"ผู้เล่น")}</b><br><span>${p.team==="blue"?"🔵 ทีมฟ้า":"🔴 ทีมแดง"} · <span class="hp">❤ ${p.hp??3}</span></span><br>⭐ ${p.score??0}`;el.disabled=id===myId||p.team===team;el.onclick=()=>{selected=id;document.querySelectorAll(".player").forEach(x=>x.style.outline="");el.style.outline="2px solid #fff";$("status").textContent="ล็อกเป้า: "+(p.name||"ผู้เล่น")};wrap.appendChild(el);});}
 function startTimer(){clearInterval(timerId);timerId=setInterval(()=>{seconds--;$("timer").textContent=seconds;if(seconds<=0){clearInterval(timerId);toast("หมดเวลา! คะแนน "+score);$("status").textContent="จบรอบแล้ว · คะแนน "+score;}},1000);}
-async function shoot(){if(!joined)return toast("เริ่มเกมก่อน");if(ammo<=0)return toast("กระสุนหมด กดรีโหลด");const w=weaponDefs[weapon],now=Date.now();if(now-lastShot<w.cooldown)return;lastShot=now;ammo--;$("ammo").textContent=ammo;fireVisual();if(mode==="practice"){const hit=getAimedRobot();if(!hit){toast("ยิงพลาด · ค้นหาแล้วเล็งให้โดนหุ่นยนต์ก่อน");return;}hit.userData.hp=Math.max(0,hit.userData.hp-w.damage);$("hpFill").style.width=Math.max(0,hit.userData.hp/hit.userData.maxHP*100)+"%";if(hit.userData.hp===0){hit.visible=false;score+=10;$("score").textContent=score;toast("ค้นพบและกำจัดโดรนสำเร็จ +10");if(!xrActive)setTimeout(()=>{const side=Math.random()<.5?-1:1;const offset=(82+Math.random()*100)*Math.PI/180*side;placeRobotAtBearing(hit,currentYaw()+offset);},900);}return;}if(mode==="online"){if(!selected||!players[selected]||players[selected].team===team)return toast("เมื่อเห็นผู้เล่นที่ซ่อนจริงแล้ว ให้แตะชื่อคนนั้นก่อนยิง");try{const {ref,push,set,update}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");await set(push(ref(db,`rooms/${room}/shots`)),{from:myId,target:selected,team,weapon,damage:w.damage,at:Date.now()});score++;$("score").textContent=score;await update(ref(db,`rooms/${room}/players/${myId}`),{score});}catch(e){toast("ส่งข้อมูลยิงไม่สำเร็จ");}}}
-$("fire").onclick=shoot;$("reload").onclick=()=>{ammo=weaponDefs[weapon].ammo;$("ammo").textContent=ammo;toast("รีโหลดแล้ว");};$("aimBtn").onclick=()=>{aiming=!aiming;$("aim").classList.toggle("aiming",aiming);$("aimBtn").classList.toggle("active",aiming);toast(aiming?"ซูมเล็ง":"ยกเลิกการเล็ง");};
+
+let sfxContext=null,sfxMaster=0.42;
+function playSfx(kind){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!sfxContext)sfxContext=new AC();
+    const ctx=sfxContext;
+    if(ctx.state==="suspended")ctx.resume();
+    const now=ctx.currentTime;
+    const gain=(value,when=now,duration=.16)=>{
+      const g=ctx.createGain();g.gain.setValueAtTime(Math.max(.0001,value*sfxMaster),when);
+      g.gain.exponentialRampToValueAtTime(.0001,when+duration);g.connect(ctx.destination);return g;
+    };
+    const tone=(f1,f2,dur,wave="sawtooth",vol=.25,delay=0)=>{
+      const t=now+delay,o=ctx.createOscillator(),g=gain(vol,t,dur);
+      o.type=wave;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+dur);
+      o.connect(g);o.start(t);o.stop(t+dur+.015);
+    };
+    const noise=(dur,vol,delay=0,filterFreq=1500)=>{
+      const t=now+delay,len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+      const b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);
+      for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+      const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=gain(vol,t,dur);
+      src.buffer=b;f.type="lowpass";f.frequency.value=filterFreq;src.connect(f);f.connect(g);src.start(t);src.stop(t+dur);
+    };
+    if(kind==="shot"){
+      if(weapon==="rifle"){tone(520,105,.09,"square",.16);tone(180,70,.12,"sawtooth",.15,.025);}
+      else if(weapon==="plasma"){tone(180,42,.34,"sawtooth",.32);tone(760,120,.22,"triangle",.18,.015);noise(.22,.18,0,900);}
+      else{tone(880,180,.16,"sawtooth",.22);tone(420,110,.11,"triangle",.12,.025);}
+    }else if(kind==="hit"){tone(980,520,.10,"sine",.22);tone(1450,900,.07,"triangle",.12,.035);}
+    else if(kind==="explode"){noise(.48,.42,0,700);tone(125,38,.42,"sawtooth",.25);tone(65,30,.34,"sine",.2,.06);}
+    else if(kind==="reload"){tone(420,300,.055,"square",.12);tone(620,470,.07,"square",.13,.11);tone(820,620,.09,"triangle",.15,.22);}
+    else if(kind==="empty"){tone(190,130,.10,"square",.13);}
+  }catch(e){/* Audio is optional; gameplay continues without sound. */}
+}
+
+async function shoot(){if(!joined)return toast("เริ่มเกมก่อน");if(ammo<=0)return toast("กระสุนหมด กดรีโหลด");const w=weaponDefs[weapon],now=Date.now();if(now-lastShot<w.cooldown)return;lastShot=now;ammo--;$("ammo").textContent=ammo;fireVisual();playSfx("shot");if(mode==="practice"){const hit=getAimedRobot();if(!hit){playSfx("empty");toast("ยิงพลาด · ค้นหาแล้วเล็งให้โดนหุ่นยนต์ก่อน");return;}playSfx("hit");hit.userData.hp=Math.max(0,hit.userData.hp-w.damage);$("hpFill").style.width=Math.max(0,hit.userData.hp/hit.userData.maxHP*100)+"%";if(hit.userData.hp===0){playSfx("explode");hit.visible=false;score+=10;$("score").textContent=score;toast("ค้นพบและกำจัดโดรนสำเร็จ +10");if(!xrActive)setTimeout(()=>{const side=Math.random()<.5?-1:1;const offset=(82+Math.random()*100)*Math.PI/180*side;placeRobotAtBearing(hit,currentYaw()+offset);},900);}return;}if(mode==="online"){if(!selected||!players[selected]||players[selected].team===team)return toast("เมื่อเห็นผู้เล่นที่ซ่อนจริงแล้ว ให้แตะชื่อคนนั้นก่อนยิง");try{const {ref,push,set,update}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");await set(push(ref(db,`rooms/${room}/shots`)),{from:myId,target:selected,team,weapon,damage:w.damage,at:Date.now()});score++;$("score").textContent=score;await update(ref(db,`rooms/${room}/players/${myId}`),{score});}catch(e){toast("ส่งข้อมูลยิงไม่สำเร็จ");}}}
+$("fire").onclick=shoot;$("reload").onclick=()=>{playSfx("reload");ammo=weaponDefs[weapon].ammo;$("ammo").textContent=ammo;toast("รีโหลดแล้ว");};$("aimBtn").onclick=()=>{aiming=!aiming;$("aim").classList.toggle("aiming",aiming);$("aimBtn").classList.toggle("active",aiming);toast(aiming?"ซูมเล็ง":"ยกเลิกการเล็ง");};
 $("leave").onclick=()=>{clearInterval(timerId);joined=false;hideTargets();location.reload();};
 updateWeaponUI();threeReadyPromise=init3D();if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 </script>
