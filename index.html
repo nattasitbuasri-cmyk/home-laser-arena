@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07111d">
 <meta name="description" content="HOME LASER ARENA - 3D first-person laser tag with camera mode">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>HOME LASER ARENA V0.7</title>
+<title>HOME LASER ARENA V0.8</title>
 <style>
 :root{--cyan:#4de8ff;--blue:#148fff;--pink:#ff4d83;--panel:rgba(5,16,29,.78);--line:#ffffff35}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050b12;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation;overscroll-behavior:none}
@@ -90,11 +90,15 @@ label{display:block;color:#bdd0df;font-size:11px;margin:10px 0 5px}input,select{
 }
 @media (orientation:portrait){body.game-active #rotatePrompt{display:grid}}
 
+
+#xrGuide{display:none;position:fixed;z-index:12;left:50%;top:16%;transform:translateX(-50%);width:min(360px,86vw);padding:10px 14px;border:1px solid #58eaff99;border-radius:14px;background:#031522dd;color:#e9fbff;text-align:center;font-size:12px;backdrop-filter:blur(8px);pointer-events:none}
+#xrReticleHint{display:none}
+@media (orientation:portrait){#xrGuide{top:20%}}
 </style>
 </head>
 <body>
 <video id="camera" autoplay playsinline muted></video><div id="shade"></div><div id="threeLayer"></div><div id="fallbackGun"><div class="barrel"></div><div class="glow"></div><div class="grip"></div></div>
-<div id="top"><div class="logo">✦ HOME LASER ARENA <span style="color:#62eaff">V0.7</span></div><div class="pill" id="roomTag">โหมดฝึกยิง</div></div>
+<div id="top"><div class="logo">✦ HOME LASER ARENA <span style="color:#62eaff">V0.8</span></div><div class="pill" id="roomTag">โหมดฝึกยิง</div></div>
 <div id="hud"><div class="stat"><small>คะแนน</small><b id="score">0</b></div><div class="stat"><small>เวลา</small><b id="timer">60</b></div><div class="stat"><small>กระสุน</small><b id="ammo">12</b></div><div class="stat"><small>พลังชีวิต</small><b id="health">100</b></div></div>
 <div id="players"></div>
 <div id="searchPanel"><div id="scanTop"><span>⌖ ROOM SCANNER</span><b id="scanPercent">0%</b></div><div id="scanTrack"><i id="scanFill"></i></div><div id="scanHint">กำลังรอสัญญาณ · หมุนมือถือสำรวจรอบห้อง</div></div><div id="foundNotice">TARGET IN VIEW · ALIGN CROSSHAIR</div><div id="targetInfo"><div id="targetName">HIDDEN DRONE</div><div id="hpTrack"><div id="hpFill"></div></div></div>
@@ -103,7 +107,7 @@ label{display:block;color:#bdd0df;font-size:11px;margin:10px 0 5px}input,select{
 <div id="weaponBar"><button class="weaponPick active" data-weapon="pulse">⚡ PULSE</button><button class="weaponPick" data-weapon="rifle">▰ ION RIFLE</button><button class="weaponPick" data-weapon="plasma">✦ PLASMA</button></div>
 <div id="status">กำลังโหลดโมเดล 3D...</div><div id="lowBadge">LOW GRAPHICS</div>
 <div id="bottom"><button id="reload">↻ รีโหลด</button><button id="fire">ยิง!</button><button id="aimBtn">◎ เล็ง</button><button id="leave">ออก</button></div>
-<div id="flash"></div><div id="toast"></div><div id="rotatePrompt"><div class="rotateCard"><span class="rotateIcon">📱↔️</span><b>หมุนมือถือเป็นแนวนอน</b><small>HOME LASER ARENA ออกแบบสำหรับเล่นแนวนอน
+<div id="flash"></div><div id="xrGuide">กวาดกล้องลงพื้นให้เห็นวงแหวน แล้วแตะหน้าจอเพื่อกำหนดจุดซ่อน</div><div id="toast"></div><div id="rotatePrompt"><div class="rotateCard"><span class="rotateIcon">📱↔️</span><b>หมุนมือถือเป็นแนวนอน</b><small>HOME LASER ARENA ออกแบบสำหรับเล่นแนวนอน
 หมุนเครื่องแล้วเกมจะกลับมาเล่นต่อได้ทันที</small></div></div>
 <div id="panel"><div class="box">
 <h1>HOME LASER<br>ARENA</h1><p class="sub">3D FIRST-PERSON LASER TAG · SEARCH THE ROOM</p>
@@ -111,15 +115,15 @@ label{display:block;color:#bdd0df;font-size:11px;margin:10px 0 5px}input,select{
 <div class="modeRow"><button class="mode active" id="practiceMode"><b>🤖 ฝึกยิงหุ่นยนต์</b><small>เล่นคนเดียว ไม่ต้องเข้าห้อง</small></button><button class="mode" id="onlineMode"><b>⚔️ สู้กับเพื่อน</b><small>ใช้ Firebase และรหัสห้อง</small></button></div>
 <div id="onlineFields" style="display:none"><div class="row"><div><label>รหัสห้อง</label><input id="room" maxlength="8" placeholder="เว้นว่างเพื่อสร้างห้อง"></div><div><label>ทีม</label><select id="team"><option value="blue">ทีมฟ้า</option><option value="red">ทีมแดง</option></select></div></div></div>
 <div id="weaponPreview"><div id="previewCopy"><b id="previewName">PULSE BLASTER · 3D</b><small id="previewText">ปืนพลังงานน้ำหนักเบา · 12 นัด</small></div><div id="previewIcon">⚡</div></div>
-<button class="primary" id="start">เริ่มเล่น</button><button class="secondary" id="cameraBtn">เปิดกล้องก่อน (แนะนำ)</button>
-<div id="help">ค้นหาหุ่นยนต์ที่ซ่อนอยู่รอบทิศทาง: หมุนมือถือแนวนอนกวาดห้อง หาสัญญาณของหุ่นยนต์ที่ซ่อนอยู่ แล้วเล็งก่อนยิง · โหมดเพื่อนต้องซ่อนตัวจริงในพื้นที่ปลอดภัย เมื่อเห็นตัวแล้วจึงแตะชื่อเพื่อแท็ก · รุ่นนี้ใช้เซนเซอร์หมุนมือถือ ยังไม่ใช่ AR ที่ยึดตำแหน่งกับพื้นหรือรู้ว่ามีกำแพงบัง</div>
+<button class="primary" id="start">เริ่มเล่น</button><button class="secondary" id="cameraBtn">เปิดกล้องโหมดสำรอง</button>
+<div id="help">ค้นหาหุ่นยนต์ที่ซ่อนอยู่รอบทิศทาง: หมุนมือถือแนวนอนกวาดห้อง หาสัญญาณของหุ่นยนต์ที่ซ่อนอยู่ แล้วเล็งก่อนยิง · โหมดเพื่อนต้องซ่อนตัวจริงในพื้นที่ปลอดภัย เมื่อเห็นตัวแล้วจึงแตะชื่อเพื่อแท็ก · เครื่อง Android ที่รองรับ WebXR AR จะใช้การติดตามโลกและสแกนพื้นเพื่อวางหุ่นยนต์ · ถ้าไม่รองรับจะใช้โหมดค้นหาสำรอง</div>
 </div></div>
 <div id="toast"></div>
 <script type="module">
 const $=id=>document.getElementById(id);
 const firebaseConfig={apiKey:"AIzaSyC_qTa3QBlFGTCVH6inav_T0de0rLo_wNY",authDomain:"home-laser-arena.firebaseapp.com",databaseURL:"https://home-laser-arena-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"home-laser-arena",storageBucket:"home-laser-arena.firebasestorage.app",messagingSenderId:"874580173317",appId:"1:874580173317:web:4755e856676a136978f26c",measurementId:"G-P1R4W255B1"};
 let databaseApi=null,onlinePlayerRef=null;
-let mode="practice",weapon="pulse",ammo=12,score=0,seconds=60,health=100,joined=false,cameraOn=false,aiming=false,players={},selected=null,room="",playerName="",team="blue",db=null,myId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),timerId=null,lastShot=0,three=null,scene=null,cam3d=null,renderer=null,gun=null,robots=[],muzzle=null,laser=null,raf=0,lowGraphics=false,shotFlashUntil=0,raycaster=null,searchActive=false,orientationReady=false,usingAbsoluteSensor=false,orientationBase=null,yawDelta=0,rawYawDelta=0,manualYaw=0,lastOrientationAt=0,scanUpdateAt=0,aimedTarget=null,gameActive=false,wasSensorLive=false;
+let mode="practice",weapon="pulse",ammo=12,score=0,seconds=60,health=100,joined=false,cameraOn=false,aiming=false,players={},selected=null,room="",playerName="",team="blue",db=null,myId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),timerId=null,lastShot=0,three=null,scene=null,cam3d=null,renderer=null,gun=null,robots=[],muzzle=null,laser=null,raf=0,lowGraphics=false,shotFlashUntil=0,raycaster=null,searchActive=false,orientationReady=false,usingAbsoluteSensor=false,orientationBase=null,yawDelta=0,rawYawDelta=0,manualYaw=0,lastOrientationAt=0,scanUpdateAt=0,aimedTarget=null,gameActive=false,wasSensorLive=false,xrSession=null,xrActive=false,xrHitSource=null,xrViewerSpace=null,xrReticle=null,xrPlaced=false,xrOrigin=null,xrLastFrame=null,threeReadyPromise=null;
 let weaponDefs={pulse:{name:"PULSE BLASTER",ammo:12,damage:1,cooldown:300,color:0x4deaff,desc:"ปืนพลังงานน้ำหนักเบา · 12 นัด",icon:"⚡",size:1},rifle:{name:"ION RIFLE",ammo:24,damage:1,cooldown:150,color:0x70aaff,desc:"ปืนยาวยิงเร็ว · 24 นัด",icon:"▰",size:1.15},plasma:{name:"PLASMA CANNON",ammo:6,damage:2,cooldown:560,color:0xe18bff,desc:"ปืนใหญ่พลังสูง · 6 นัด",icon:"✦",size:1.27}};
 function toast(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").style.display="none",2100)}
 function setMode(m){mode=m;$("practiceMode").classList.toggle("active",m==="practice");$("onlineMode").classList.toggle("active",m==="online");$("onlineFields").style.display=m==="online"?"block":"none";$("start").textContent=m==="online"?"เข้าห้อง / สร้างห้อง":"เริ่มฝึกยิง"}
@@ -167,11 +171,11 @@ function currentYaw(){return sensorLive()?yawDelta:manualYaw;}
 function placeRobotAtBearing(r,bearing){if(!three||!r)return;const distance=3.2+Math.random()*2.1;const x=Math.sin(bearing)*distance;const z=-Math.cos(bearing)*distance;r.position.set(x,-.48+Math.random()*.12,z);r.rotation.y=Math.atan2(-x,-z);r.userData.hp=r.userData.maxHP||5;r.visible=true;}
 function hideTargets(){searchActive=false;robots.forEach(r=>r.visible=false);$("searchPanel").style.display="none";$("targetInfo").style.display="none";$("foundNotice").style.display="none";}
 function startRoomSearch(){if(!three||!robots.length){toast("โมเดล 3D ยังไม่พร้อม ลองรีเฟรชเกม");return;}searchActive=true;const y=currentYaw();robots.forEach((r,i)=>{const side=Math.random()<.5?-1:1;const offset=(78+Math.random()*95)*Math.PI/180*side;placeRobotAtBearing(r,y+offset);});$("searchPanel").style.display="block";$("scanHint").textContent=orientationReady?"หมุนมือถือช้า ๆ รอบห้องเพื่อค้นหาสัญญาณ":"เซนเซอร์ไม่พร้อม · ลองหมุนมือถือ หรือใช้ลากหน้าจอ";$("status").textContent="ค้นหาหุ่นยนต์ที่ซ่อนอยู่รอบตัว · หมุนมือถือ 360°";}
-function getAimedRobot(){if(!three||!cam3d||!raycaster)return null;raycaster.setFromCamera(new three.Vector2(0,.06),cam3d);const live=robots.filter(r=>r.visible&&r.userData.hp>0);if(!live.length)return null;const hits=raycaster.intersectObjects(live,true);if(!hits.length)return null;let node=hits[0].object;while(node.parent&&!live.includes(node))node=node.parent;return live.includes(node)?node:null;}
+function getAimedRobot(){if(!three||!cam3d||!raycaster)return null;const live=robots.filter(r=>r.visible&&r.userData.hp>0);if(!live.length)return null;if(xrActive&&xrLastFrame){const pose=xrLastFrame.getViewerPose(renderer.xr.getReferenceSpace());if(!pose)return null;const tr=pose.transform;raycaster.ray.origin.set(tr.position.x,tr.position.y,tr.position.z);raycaster.ray.direction.set(0,0,-1).applyQuaternion(new three.Quaternion(tr.orientation.x,tr.orientation.y,tr.orientation.z,tr.orientation.w)).normalize();}else raycaster.setFromCamera(new three.Vector2(0,.06),cam3d);const hits=raycaster.intersectObjects(live,true);if(!hits.length)return null;let node=hits[0].object;while(node.parent&&!live.includes(node))node=node.parent;return live.includes(node)?node:null;}
 function updateScanner(now){if(!searchActive||!three||!cam3d||now-scanUpdateAt<100)return;scanUpdateAt=now;const forward=new three.Vector3();cam3d.getWorldDirection(forward);let best=180;robots.forEach(r=>{if(r.userData.hp<=0)return;const dir=r.position.clone().sub(cam3d.position).normalize();const angle=Math.acos(three.MathUtils.clamp(forward.dot(dir),-1,1))*180/Math.PI;if(angle<best)best=angle;});const signal=Math.max(0,Math.round(100-best/1.8));$("scanFill").style.width=signal+"%";$("scanPercent").textContent=signal+"%";let hint="สัญญาณอ่อนมาก · หมุนสำรวจรอบห้อง";if(best<65)hint="เริ่มรับสัญญาณ · กวาดกล้องช้า ๆ";if(best<28)hint="สัญญาณแรง · เป้าหมายอยู่ใกล้แนวกล้อง";if(best<13)hint="ใกล้พบแล้ว · เล็งหุ่นยนต์ให้อยู่กลางจอ";$("scanHint").textContent=hint;}
 function render3D(t=0){
  raf=requestAnimationFrame(render3D);if(!renderer)return;const now=t*.001;
- if(cam3d){
+ if(cam3d&&!xrActive){
    if(sensorLive()){
      const deltaDeg=wrapAngle((rawYawDelta-yawDelta)*180/Math.PI);
      yawDelta+=(deltaDeg*Math.PI/180)*.22;
@@ -186,7 +190,7 @@ function render3D(t=0){
      // Keep each target at its saved world bearing. Three.js frustum culling
      // naturally hides objects behind/outside the camera without JS blink toggles.
      r.visible=true;
-     r.rotation.z=Math.sin(now*1.1+(r.id||0))*.012;
+     r.rotation.z=Math.sin(now*1.1+(r.id||0))*.006;
      const p=r.position.clone().project(cam3d);
      const inView=p.z>-1&&p.z<1&&Math.abs(p.x)<1.08&&Math.abs(p.y)<1.08;
      if(inView)foundAny=true;
@@ -219,17 +223,68 @@ document.addEventListener("pointerdown",e=>{if(!searchActive||sensorLive()||e.ta
 document.addEventListener("pointermove",e=>{if(!dragLook||sensorLive()||!cam3d)return;const dx=e.clientX-lastDragX;lastDragX=e.clientX;manualYaw+=dx*.006;},{passive:true});
 document.addEventListener("pointerup",()=>{dragLook=false;},{passive:true});
 document.addEventListener("pointercancel",()=>{dragLook=false;},{passive:true});
+
+function xrSupportedRequest(){
+  if(!navigator.xr||mode!=="practice")return null;
+  try{
+    // Invoke while the Start button still owns the user gesture.
+    try{screen.orientation?.lock?.("landscape");}catch(e){}
+    return navigator.xr.requestSession("immersive-ar",{requiredFeatures:["hit-test"],optionalFeatures:["dom-overlay","anchors"],domOverlay:{root:document.body}}).catch(err=>{console.info("WebXR AR unavailable",err);return null;});
+  }catch(e){return null;}
+}
+function makeXRReticle(){
+  const T=three;const g=new T.Group();
+  const ring=new T.Mesh(new T.RingGeometry(.095,.12,32),new T.MeshBasicMaterial({color:0x55f3ff,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;g.add(ring);
+  const dot=new T.Mesh(new T.CircleGeometry(.018,16),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}));dot.rotation.x=-Math.PI/2;dot.position.y=.002;g.add(dot);g.matrixAutoUpdate=false;g.visible=false;scene.add(g);return g;
+}
+function placeXRRobots(matrix){
+  const T=three;const pos=new T.Vector3(),quat=new T.Quaternion(),scale=new T.Vector3();matrix.decompose(pos,quat,scale);xrOrigin={pos:pos.clone(),quat:quat.clone()};
+  // Stable world-space placements on the detected floor plane. The targets do not respawn when the camera turns.
+  const spots=[[-1.05, -1.45],[1.15,-2.0],[-.25,-3.0]];
+  robots.forEach((r,i)=>{const [ox,oz]=spots[i%spots.length];const local=new T.Vector3(ox,0,oz).applyQuaternion(quat);r.position.copy(pos).add(local);r.position.y=pos.y;r.quaternion.copy(quat);r.rotation.y+=Math.PI; r.userData.hp=r.userData.maxHP||5;r.userData.discovered=false;r.visible=true;});
+  xrPlaced=true;$('xrGuide').style.display='none';$('status').textContent='วางจุดซ่อนแล้ว · เดินและหมุนค้นหาหุ่นยนต์ในพื้นที่';$('scanHint').textContent='หุ่นยนต์ถูกตรึงในตำแหน่งโลก AR แล้ว · ค้นหารอบห้อง';
+}
+async function startXRSession(session){
+  if(!renderer||!three){session.end();throw new Error('3D ยังโหลดไม่เสร็จ');}
+  xrSession=session;xrActive=true;xrPlaced=false;searchActive=true;
+  const video=$('camera');if(video.srcObject){video.srcObject.getTracks().forEach(t=>t.stop());video.srcObject=null;}video.style.display='none';
+  $('panel').style.display='none';$('weaponBar').style.display='flex';$('bottom').style.display='flex';$('searchPanel').style.display='block';$('xrGuide').style.display='block';$('roomTag').textContent='WORLD AR';
+  robots.forEach(r=>r.visible=false);
+  cancelAnimationFrame(raf);renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local');
+  await renderer.xr.setSession(session);
+  const refSpace=renderer.xr.getReferenceSpace();xrViewerSpace=await session.requestReferenceSpace('viewer');xrHitSource=await session.requestHitTestSource({space:xrViewerSpace});xrReticle=makeXRReticle();
+  renderer.setAnimationLoop((time,frame)=>{
+    if(!frame)return;xrLastFrame=frame;const pose=frame.getViewerPose(refSpace);if(!pose)return;
+    const hits=frame.getHitTestResults(xrHitSource);if(hits.length){const hitPose=hits[0].getPose(refSpace);xrReticle.visible=!xrPlaced;if(!xrPlaced&&hitPose)xrReticle.matrix.fromArray(hitPose.transform.matrix);}else if(!xrPlaced)xrReticle.visible=false;
+    // In AR, the renderer supplies the tracked headset/phone camera pose. Never rotate it from compass readings.
+    if(gun){const recoil=gun.userData.recoil||0;const q=new three.Quaternion(pose.transform.orientation.x,pose.transform.orientation.y,pose.transform.orientation.z,pose.transform.orientation.w);const offset=new three.Vector3(.43,-.49+recoil*.11,-1.46).applyQuaternion(q);gun.position.set(pose.transform.position.x,pose.transform.position.y,pose.transform.position.z).add(offset);gun.quaternion.copy(q);gun.rotateX(-.04+recoil*.045);gun.userData.recoil=Math.max(0,recoil-.10);}
+    if(xrPlaced){robots.forEach(r=>{r.visible=r.userData.hp>0;});aimedTarget=getAimedRobot();$('foundNotice').style.display=aimedTarget?'block':'none';$('targetInfo').style.display=aimedTarget?'block':'none';if(aimedTarget){$('targetName').textContent='DRONE · AR LOCK';$('hpFill').style.width=Math.max(0,aimedTarget.userData.hp/aimedTarget.userData.maxHP*100)+'%';}}
+    renderer.render(scene,cam3d);
+  });
+  const onTap=e=>{if(!xrActive||xrPlaced||e.target.closest('button,input,select'))return;if(xrReticle?.visible){placeXRRobots(xrReticle.matrix.clone());}};
+  document.addEventListener('pointerup',onTap);session.addEventListener('end',()=>{document.removeEventListener('pointerup',onTap);xrActive=false;xrSession=null;xrHitSource?.cancel?.();xrHitSource=null;xrViewerSpace=null;if(xrReticle){scene.remove(xrReticle);xrReticle=null;}renderer.setAnimationLoop(null);renderer.xr.enabled=false;if(gun){gun.position.set(.43,-.49,-1.46);gun.rotation.set(-.04,-.12,-.025);}video.style.display='block';$('xrGuide').style.display='none';$('status').textContent='ออกจาก AR แล้ว';requestAnimationFrame(render3D);});
+}
 async function camera(){try{if(!navigator.mediaDevices?.getUserMedia)throw new Error("browser-no-camera");const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});$("camera").srcObject=stream;cameraOn=true;$("cameraBtn").textContent="✓ เปิดกล้องแล้ว";toast("เปิดกล้องแล้ว");return true;}catch(e){toast("เปิดกล้องไม่ได้: อนุญาต Camera ใน Chrome แล้วลองใหม่");return false;}}
 $("cameraBtn").onclick=camera;
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function startGame(){playerName=$("name").value.trim()||"ผู้เล่น";gameActive=true;document.body.classList.add("game-active");await enterLandscape();await enableMotionSensors();if(!cameraOn&&!(await camera()))return;score=0;seconds=90;health=100;ammo=weaponDefs[weapon].ammo;$("score").textContent=score;$("health").textContent=health;$("timer").textContent=seconds;$("ammo").textContent=ammo;$("panel").style.display="none";$("weaponBar").style.display="flex";$("bottom").style.display="flex";$("roomTag").textContent=mode==="practice"?"ROOM SEARCH":"HIDE & SEEK";if(mode==="practice"){joined=true;selected=null;startRoomSearch();startTimer();}else{hideTargets();await joinOnline();}}
+async function startGame(){
+ playerName=$("name").value.trim()||"ผู้เล่น";gameActive=true;document.body.classList.add("game-active");
+ const arRequest=xrSupportedRequest();
+ await enterLandscape();score=0;seconds=90;health=100;ammo=weaponDefs[weapon].ammo;$("score").textContent=score;$("health").textContent=health;$("timer").textContent=seconds;$("ammo").textContent=ammo;
+ if(mode==="practice"){
+   const session=arRequest?await arRequest:null;
+   if(session){joined=true;selected=null;try{if(threeReadyPromise)await threeReadyPromise;await startXRSession(session);startTimer();return;}catch(err){console.error(err);toast('เริ่ม AR ไม่สำเร็จ · ใช้โหมดสำรองแทน');}}
+   await enableMotionSensors();if(!cameraOn&&!(await camera()))return;$("panel").style.display="none";$("weaponBar").style.display="flex";$("bottom").style.display="flex";$("roomTag").textContent="ROOM SEARCH · LITE";joined=true;selected=null;startRoomSearch();$("status").textContent="โหมดสำรอง: ตำแหน่งหุ่นยนต์คงที่ในฉาก 3D · เครื่องนี้ไม่รองรับ WebXR AR";startTimer();return;
+ }
+ await enableMotionSensors();if(!cameraOn&&!(await camera()))return;$("panel").style.display="none";$("weaponBar").style.display="flex";$("bottom").style.display="flex";$("roomTag").textContent="HIDE & SEEK";hideTargets();await joinOnline();
+}
 $("start").onclick=startGame;
 async function joinOnline(){try{const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");const {getDatabase,ref,set,update,onValue,remove,push,onChildAdded,serverTimestamp}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");databaseApi={ref,set,update,onValue,remove,push,onChildAdded,serverTimestamp};let app;try{app=initializeApp(firebaseConfig,"arena-"+myId);}catch(e){app=initializeApp(firebaseConfig);}db=getDatabase(app);room=$("room").value.trim().toUpperCase()||("KID"+Math.random().toString(36).slice(2,6).toUpperCase());team=$("team").value;const playerRef=onlinePlayerRef=ref(db,`rooms/${room}/players/${myId}`);await set(playerRef,{name:playerName,team,score:0,hp:100,online:true,joinedAt:serverTimestamp()});joined=true;$("roomTag").textContent="ROOM "+room;$("status").textContent="ค้นหาคนที่ซ่อนตัวจริงในห้อง เมื่อเห็นแล้วค่อยแตะชื่อเพื่อแท็ก";hideTargets();onValue(ref(db,`rooms/${room}/players`),snap=>{players=snap.val()||{};renderPlayers();});onChildAdded(ref(db,`rooms/${room}/shots`),async snap=>{const shot=snap.val();if(shot&&shot.target===myId&&shot.from!==myId){health=Math.max(0,health-(Number(shot.damage)||1)*10);$("health").textContent=health;try{await update(playerRef,{hp:health});}catch(e){}toast("โดนยิง! พลังชีวิต "+health);if(health===0)toast("พลังชีวิตหมดแล้ว");}});window.addEventListener("pagehide",()=>remove(playerRef),{once:true});startTimer();}catch(e){console.error(e);toast("เชื่อม Firebase ไม่สำเร็จ: "+(e.message||e));$("status").textContent="เชื่อมต่อห้องไม่สำเร็จ";}}
 function renderPlayers(){const wrap=$("players");wrap.innerHTML="";Object.entries(players).forEach(([id,p])=>{if(!p?.online)return;const el=document.createElement("button");el.className="player"+(id===myId?" me":"");el.innerHTML=`<b>${escapeHtml(p.name||"ผู้เล่น")}</b><br><span>${p.team==="blue"?"🔵 ทีมฟ้า":"🔴 ทีมแดง"} · <span class="hp">❤ ${p.hp??3}</span></span><br>⭐ ${p.score??0}`;el.disabled=id===myId||p.team===team;el.onclick=()=>{selected=id;document.querySelectorAll(".player").forEach(x=>x.style.outline="");el.style.outline="2px solid #fff";$("status").textContent="ล็อกเป้า: "+(p.name||"ผู้เล่น")};wrap.appendChild(el);});}
 function startTimer(){clearInterval(timerId);timerId=setInterval(()=>{seconds--;$("timer").textContent=seconds;if(seconds<=0){clearInterval(timerId);toast("หมดเวลา! คะแนน "+score);$("status").textContent="จบรอบแล้ว · คะแนน "+score;}},1000);}
-async function shoot(){if(!joined)return toast("เริ่มเกมก่อน");if(ammo<=0)return toast("กระสุนหมด กดรีโหลด");const w=weaponDefs[weapon],now=Date.now();if(now-lastShot<w.cooldown)return;lastShot=now;ammo--;$("ammo").textContent=ammo;fireVisual();if(mode==="practice"){const hit=getAimedRobot();if(!hit){toast("ยิงพลาด · ค้นหาแล้วเล็งให้โดนหุ่นยนต์ก่อน");return;}hit.userData.hp=Math.max(0,hit.userData.hp-w.damage);$("hpFill").style.width=Math.max(0,hit.userData.hp/hit.userData.maxHP*100)+"%";if(hit.userData.hp===0){hit.visible=false;score+=10;$("score").textContent=score;toast("ค้นพบและกำจัดโดรนสำเร็จ +10");setTimeout(()=>{const side=Math.random()<.5?-1:1;const offset=(82+Math.random()*100)*Math.PI/180*side;placeRobotAtBearing(hit,currentYaw()+offset);},900);}return;}if(mode==="online"){if(!selected||!players[selected]||players[selected].team===team)return toast("เมื่อเห็นผู้เล่นที่ซ่อนจริงแล้ว ให้แตะชื่อคนนั้นก่อนยิง");try{const {ref,push,set,update}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");await set(push(ref(db,`rooms/${room}/shots`)),{from:myId,target:selected,team,weapon,damage:w.damage,at:Date.now()});score++;$("score").textContent=score;await update(ref(db,`rooms/${room}/players/${myId}`),{score});}catch(e){toast("ส่งข้อมูลยิงไม่สำเร็จ");}}}
+async function shoot(){if(!joined)return toast("เริ่มเกมก่อน");if(ammo<=0)return toast("กระสุนหมด กดรีโหลด");const w=weaponDefs[weapon],now=Date.now();if(now-lastShot<w.cooldown)return;lastShot=now;ammo--;$("ammo").textContent=ammo;fireVisual();if(mode==="practice"){const hit=getAimedRobot();if(!hit){toast("ยิงพลาด · ค้นหาแล้วเล็งให้โดนหุ่นยนต์ก่อน");return;}hit.userData.hp=Math.max(0,hit.userData.hp-w.damage);$("hpFill").style.width=Math.max(0,hit.userData.hp/hit.userData.maxHP*100)+"%";if(hit.userData.hp===0){hit.visible=false;score+=10;$("score").textContent=score;toast("ค้นพบและกำจัดโดรนสำเร็จ +10");if(!xrActive)setTimeout(()=>{const side=Math.random()<.5?-1:1;const offset=(82+Math.random()*100)*Math.PI/180*side;placeRobotAtBearing(hit,currentYaw()+offset);},900);}return;}if(mode==="online"){if(!selected||!players[selected]||players[selected].team===team)return toast("เมื่อเห็นผู้เล่นที่ซ่อนจริงแล้ว ให้แตะชื่อคนนั้นก่อนยิง");try{const {ref,push,set,update}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");await set(push(ref(db,`rooms/${room}/shots`)),{from:myId,target:selected,team,weapon,damage:w.damage,at:Date.now()});score++;$("score").textContent=score;await update(ref(db,`rooms/${room}/players/${myId}`),{score});}catch(e){toast("ส่งข้อมูลยิงไม่สำเร็จ");}}}
 $("fire").onclick=shoot;$("reload").onclick=()=>{ammo=weaponDefs[weapon].ammo;$("ammo").textContent=ammo;toast("รีโหลดแล้ว");};$("aimBtn").onclick=()=>{aiming=!aiming;$("aim").classList.toggle("aiming",aiming);$("aimBtn").classList.toggle("active",aiming);toast(aiming?"ซูมเล็ง":"ยกเลิกการเล็ง");};
 $("leave").onclick=()=>{clearInterval(timerId);joined=false;hideTargets();location.reload();};
-updateWeaponUI();init3D();if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+updateWeaponUI();threeReadyPromise=init3D();if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 </script>
 </body></html>
